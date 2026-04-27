@@ -1,0 +1,132 @@
+{
+  "name": "BertinoWaveHunter",
+  "productName": "BertinoWaveHunter",
+  "version": "1.9.0",
+  "description": "Professional audio sample browser — Level 9: tags + resizable waveform",
+  "main": "src/main.js",
+  "author": {
+    "name": "Bertinovic Audio"
+  },
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "set NODE_ENV=development && electron .",
+    "build": "electron-builder --mac --dir",
+    "build:win": "electron-builder --win --dir",
+    "dist": "electron-builder --mac",
+    "dist:dmg": "electron-builder --mac dmg",
+    "dist:universal": "electron-builder --mac --universal",
+    "dist:win": "electron-builder --win",
+    "clean": "rm -rf dist out"
+  },
+  "dependencies": {
+    "chokidar": "^3.6.0",
+    "electron-log": "^5.1.2",
+    "electron-store": "^8.1.0",
+    "music-metadata": "^10.5.0"
+  },
+  "devDependencies": {
+    "electron": "^32.0.0",
+    "electron-builder": "^24.13.3",
+    "sharp": "^0.34.5"
+  },
+  "build": {
+    "appId": "audio.bertinovic.wavehunter",
+    "productName": "BertinoWaveHunter",
+    "copyright": "Copyright © 2025 Bertinovic Audio",
+    "asar": true,
+    "asarUnpack": [
+      "node_modules/music-metadata/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "mac": {
+      "category": "public.app-category.music",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "icon": "assets/icon.icns",
+      "minimumSystemVersion": "13.0",
+      "darkModeSupport": true,
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Audio monitoring",
+        "NSDocumentsFolderUsageDescription": "Browse audio sample library",
+        "NSMusicFolderUsageDescription": "Browse music library",
+        "CFBundleDocumentTypes": [
+          {
+            "CFBundleTypeName": "Audio File",
+            "CFBundleTypeExtensions": [
+              "wav",
+              "aif",
+              "aiff",
+              "mp3",
+              "flac",
+              "ogg",
+              "m4a",
+              "opus",
+              "caf",
+              "w64"
+            ],
+            "CFBundleTypeRole": "Viewer",
+            "LSHandlerRank": "Alternate"
+          }
+        ]
+      }
+    },
+    "dmg": {
+      "title": "BertinoWaveHunter ${version}",
+      "icon": "assets/icon.icns",
+      "iconSize": 80,
+      "contents": [
+        {
+          "x": 150,
+          "y": 200,
+          "type": "file"
+        },
+        {
+          "x": 390,
+          "y": 200,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ],
+      "window": {
+        "width": 560,
+        "height": 380
+      },
+      "background": "assets/dmg-background.png"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "!assets/dmg-background.png",
+      "node_modules/**/*",
+      "package.json"
+    ]
+  }
+}
