@@ -19,6 +19,9 @@ contextBridge.exposeInMainWorld('BAB', {
   openMidiWindow: ()    => ipcRenderer.send('open-midi-window'),
   revealInFinder: (f)   => ipcRenderer.invoke('reveal-in-finder', f),
   exportPlaylist: (d)   => ipcRenderer.invoke('export-playlist', d),
+  // Banques (dossiers scannés)
+  addBanque:      (p)   => ipcRenderer.invoke('add-banque', p),
+  clearBanques:   ()    => ipcRenderer.invoke('clear-banques'),
   // Settings
   getSettings:    ()    => ipcRenderer.invoke('get-settings'),
   saveSettings:   (s)   => ipcRenderer.invoke('save-settings', s),
@@ -34,6 +37,7 @@ contextBridge.exposeInMainWorld('BAB', {
       'transport-prev','transport-next','transport-loop',
       'toggle-theme','system-theme-changed','show-about',
       'open-tag-manager','tag-sort-az','tag-sort-za','tag-sort-usage','tag-clear-all',
+      'load-banque',
     ];
     if (!VALID.includes(channel)) return;
     const fn = (_, ...args) => cb(...args);

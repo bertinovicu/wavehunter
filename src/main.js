@@ -37,6 +37,7 @@ const DEFAULT = {
   windowBounds: { width: 1400, height: 860 },
   recentPaths: [], sortCol: 'name', sortDir: 1, plWidth: 300,
   filterExts: ['wav','aif','aiff','mp3','flac','ogg','m4a','opus','caf','w64','mid','midi'],
+  banques: [],
 };
 let settings = { ...DEFAULT };
 
@@ -103,7 +104,21 @@ function createWindow() {
 // ── Menu ───────────────────────────────────────────────────────────────────
 function buildMenu() {
   const isMac = process.platform === 'darwin';
-  const send = (ch) => mainWindow?.webContents.send(ch);
+  const send = (ch, ...args) => mainWindow?.webContents.send(ch, ...args);
+  const banques = settings.banques || [];
+  const banquesSubmenu = [
+    ...(banques.length === 0
+      ? [{ label: '(Aucun dossier scanné)', enabled: false }]
+      : banques.map(p => {
+          const parts = p.replace(/\\/g, '/').split('/').filter(Boolean);
+          const label = parts.slice(-2).join('/') || p;
+          return { label, click: () => send('load-banque', p) };
+        })
+    ),
+    { type: 'separator' },
+    { label: 'Effacer la liste', enabled: banques.length > 0,
+      click: () => { settings.banques = []; saveSettings(); buildMenu(); } },
+  ];
   const template = [
     ...(isMac ? [{
       label: app.name,
@@ -152,6 +167,10 @@ function buildMenu() {
         { label: 'Developer Tools', accelerator: 'CmdOrCtrl+Alt+I',
           click: () => mainWindow?.webContents.openDevTools() },
       ],
+    },
+    {
+      label: 'Banques',
+      submenu: banquesSubmenu,
     },
     {
       label: 'Tags',
@@ -276,6 +295,21 @@ ipcMain.handle('reveal-in-finder', (_, p) => shell.showItemInFolder(p));
 
 ipcMain.handle('get-settings',  ()    => settings);
 ipcMain.handle('save-settings', (_, s) => { settings = { ...settings, ...s }; saveSettings(); return true; });
+
+ipcMain.handle('add-banque', (_, p) => {
+  if (!settings.banques) settings.banques = [];
+  settings.banques = [p, ...settings.banques.filter(b => b !== p)].slice(0, 20);
+  saveSettings();
+  buildMenu();
+  return settings.banques;
+});
+
+ipcMain.handle('clear-banques', () => {
+  settings.banques = [];
+  saveSettings();
+  buildMenu();
+  return [];
+});
 
 ipcMain.handle('get-app-info', () => ({
   version: app.getVersion(), name: app.getName(),

@@ -125,6 +125,11 @@ html,body{width:100%;height:100%;font-family:var(--sans);font-size:13px;
   outline:none;transition:border-color .15s;user-select:text;}
 #path-inp:focus{border-color:var(--acc);}
 #path-inp::placeholder{color:var(--t3);font-size:10px;}
+#btn-scan.scan-ready{
+  box-shadow:0 0 10px rgba(74,240,168,.45);
+  border-color:var(--acc);
+  animation:scan-pulse 1.4s ease-in-out infinite;
+}
 
 /* ═══ STATS ══════════════════════════════════ */
 #statbar{height:24px;background:var(--bg-h);border-bottom:1px solid var(--b);
@@ -679,6 +684,7 @@ input[type=range].slider{width:80px;height:3px;accent-color:var(--acc);cursor:po
   animation:sp-pulse 1.4s ease-in-out infinite;
   transform-origin:center bottom;}
 @keyframes sp-pulse{0%,100%{opacity:.15;transform:scaleY(.2);}50%{opacity:1;transform:scaleY(1);}}
+@keyframes scan-pulse{0%,100%{box-shadow:0 0 6px rgba(74,240,168,.3);}50%{box-shadow:0 0 14px rgba(74,240,168,.7);}}
 .sp-name{font-family:var(--mono);font-size:18px;font-weight:600;
   color:var(--acc);letter-spacing:.1em;}
 .sp-ver{font-family:var(--mono);font-size:10px;color:var(--t3);letter-spacing:.18em;}
@@ -704,7 +710,7 @@ input[type=range].slider{width:80px;height:3px;accent-color:var(--acc);cursor:po
     <div class="sp-bar" style="height:12px;animation-delay:1.2s"></div>
   </div>
   <div class="sp-name">BertinoWaveHunter</div>
-  <div class="sp-ver" id="sp-ver">v1.9.0</div>
+  <div class="sp-ver" id="sp-ver">v1.9.9</div>
 </div>
 
 <div id="shell">
@@ -720,7 +726,7 @@ input[type=range].slider{width:80px;height:3px;accent-color:var(--acc);cursor:po
       <button class="btn sm"    id="btn-mode-midi">&#x266B; MIDI</button>
     </div>
   </div>
-  <div id="app-title">BertinoWaveHunter_v1.7</div>
+  <div id="app-title">BertinoWaveHunter_v1.9.9</div>
   <div class="hr">
     <button class="btn sm" id="btn-exp-csv">&#x2193; CSV</button>
     <button class="btn th" id="btn-theme">&#x263D;</button>
@@ -731,7 +737,7 @@ input[type=range].slider{width:80px;height:3px;accent-color:var(--acc);cursor:po
 <div id="pathbar">
   <span class="bl">PATH</span>
   <input id="path-inp" type="text" placeholder="/Volumes/Samples  ·  //NAS/Music  ·  /Users/you/Desktop/Sounds">
-  <button class="btn acc" id="btn-load">LOAD</button>
+  <button class="btn acc" id="btn-scan">&#x25BA; SCAN</button>
 </div>
 
 <!-- STATS -->
@@ -813,7 +819,7 @@ input[type=range].slider{width:80px;height:3px;accent-color:var(--acc);cursor:po
       <div id="file-list">
         <div id="empty">
           <div class="ei">&#x25C6;</div>
-          <div class="et">Cliquez FOLDER pour naviguer les disques<br>ou entrez un chemin et LOAD<br><br>WAV &#xB7; AIF &#xB7; AIFF &#xB7; MP3 &#xB7; FLAC &#xB7; OGG &#xB7; M4A</div>
+          <div class="et">Naviguez avec FOLDER, sélectionnez un dossier<br>puis cliquez <strong>SCAN</strong> pour charger les fichiers<br><br>WAV &#xB7; AIF &#xB7; AIFF &#xB7; MP3 &#xB7; FLAC &#xB7; OGG &#xB7; M4A</div>
         </div>
       </div>
     </div>
@@ -1425,6 +1431,8 @@ async function loadPath(p){
   sortFiles();updateStats();renderAll();buildTagPanel();
   if(IS){
     window.BAB.saveSettings({lastPath:p}).catch(()=>{});
+    window.BAB.addBanque(p).catch(()=>{});
+    const sb=$('btn-scan');if(sb)sb.classList.remove('scan-ready');
     if(isMidi)loadMidiBatch(files);
     else{++S.waveToken;startWaveformBatch(files,S.waveToken);}
   }
@@ -2125,7 +2133,8 @@ function makeDI(item,indent){
   el.addEventListener('click',e=>{
     if(e.target.closest('.di-expand'))return;
     document.querySelectorAll('.di').forEach(d=>d.classList.toggle('active',d===el));
-    $('path-inp').value=item.path;loadPath(item.path);
+    $('path-inp').value=item.path;
+    const sb=$('btn-scan');if(sb)sb.classList.add('scan-ready');
   });
   el.querySelector('.di-expand').addEventListener('click',async e=>{
     e.stopPropagation();const btn=e.currentTarget;
@@ -2388,7 +2397,6 @@ function switchMode(m){
   $('btn-mode-midi').classList.toggle('on',m==='midi');
   $('shell').classList.toggle('midi-mode',m==='midi');
   renderTblHdr();renderBankTabs();updateStats();renderAll();
-  const p=$('path-inp').value.trim();if(p)loadPath(p);
 }
 $('btn-mode-audio').onclick=()=>{if(!MIDI_WIN)switchMode('audio');};
 $('btn-mode-midi').onclick=()=>{
@@ -2584,8 +2592,8 @@ $('btn-browse').onclick=async()=>{
   const p=prompt('Chemin du dossier:',$('path-inp').value||'/Samples');
   if(p)loadPath(p);
 };
-$('btn-load').onclick=()=>{const p=$('path-inp').value.trim();if(p)loadPath(p);};
-$('path-inp').onkeydown=e=>{if(e.key==='Enter')$('btn-load').click();};
+$('btn-scan').onclick=()=>{const p=$('path-inp').value.trim();if(p)loadPath(p);};
+$('path-inp').onkeydown=e=>{if(e.key==='Enter')$('btn-scan').click();};
 $('btn-refresh').onclick=()=>{
   const p=$('path-inp').value.trim()||S.lastLoadedPath;
   if(p)loadPath(p);
@@ -2759,6 +2767,7 @@ $('tmgr-clear-btn').onclick=()=>{
 /* ── Electron IPC ─────────────────────────── */
 if(IS){
   window.BAB.on('folder-selected',p=>loadPath(p));
+  window.BAB.on('load-banque',p=>{$('path-inp').value=p;loadPath(p);});
   window.BAB.on('do-refresh',()=>$('btn-refresh').click());
   window.BAB.on('toggle-disk',()=>$('btn-folder').click());
   window.BAB.on('transport-play',()=>$('t-play').click());
@@ -2814,7 +2823,7 @@ async function init(){
     S.tags=await window.BAB.getTags().catch(()=>({}));
   }
   if(MIDI_WIN) switchMode('midi');
-  loadPath($('path-inp').value||'/Samples/Demo');
+  if($('path-inp').value){const sb=$('btn-scan');if(sb)sb.classList.add('scan-ready');}
   setTimeout(hideSplash,2400);
 }
 init();

@@ -1,7 +1,7 @@
 {
   "name": "BertinoWaveHunter",
   "productName": "BertinoWaveHunter",
-  "version": "1.9.0",
+  "version": "1.9.9",
   "description": "Professional audio sample browser — Level 9: tags + resizable waveform",
   "main": "src/main.js",
   "author": {
